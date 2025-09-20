@@ -1,0 +1,1 @@
+# AI Quiz Platform - MVP Backend Tests 
