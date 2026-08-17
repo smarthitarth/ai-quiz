@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casa — House Management</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar / Nav -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">🏠</span>
+      <span class="brand-name">Casa</span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-item" data-view="chores">
+        <span class="nav-icon">✅</span> Chores
+      </button>
+      <button class="nav-item" data-view="expenses">
+        <span class="nav-icon">💰</span> Expenses
+      </button>
+      <button class="nav-item" data-view="shopping">
+        <span class="nav-icon">🛒</span> Shopping List
+      </button>
+      <button class="nav-item" data-view="announcements">
+        <span class="nav-icon">📣</span> Announcements
+      </button>
+      <button class="nav-item" data-view="members">
+        <span class="nav-icon">👥</span> Household
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="theme-toggle" class="theme-toggle" title="Toggle theme">🌙 Dark mode</button>
+      <p class="footnote">Data is saved locally in this browser.</p>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <header class="topbar">
+      <h1 id="view-title">Dashboard</h1>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </header>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view" id="view-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span class="stat-label">Open chores</span>
+          <span class="stat-value" id="stat-open-chores">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Overdue chores</span>
+          <span class="stat-value stat-danger" id="stat-overdue-chores">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total spent (month)</span>
+          <span class="stat-value" id="stat-monthly-spend">$0.00</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Shopping items left</span>
+          <span class="stat-value" id="stat-shopping-left">0</span>
+        </div>
+      </div>
+
+      <div class="dash-columns">
+        <div class="panel">
+          <h2>Up next</h2>
+          <ul class="list" id="dash-upcoming-chores"></ul>
+        </div>
+        <div class="panel">
+          <h2>Who owes whom</h2>
+          <ul class="list" id="dash-balances"></ul>
+        </div>
+        <div class="panel">
+          <h2>Latest announcements</h2>
+          <ul class="list" id="dash-announcements"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHORES ================= -->
+    <section class="view" id="view-chores" hidden>
+      <form class="inline-form" id="form-chore">
+        <input type="text" id="chore-title" placeholder="Chore title (e.g. Take out trash)" required>
+        <select id="chore-assignee" required></select>
+        <select id="chore-frequency">
+          <option value="once">One-time</option>
+          <option value="daily">Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+        </select>
+        <input type="date" id="chore-due" required>
+        <button type="submit" class="btn btn-primary">Add chore</button>
+      </form>
+
+      <div class="filter-row">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="open">Open</button>
+        <button class="chip" data-filter="done">Done</button>
+        <button class="chip" data-filter="overdue">Overdue</button>
+      </div>
+
+      <div class="card-grid" id="chores-list"></div>
+    </section>
+
+    <!-- ================= EXPENSES ================= -->
+    <section class="view" id="view-expenses" hidden>
+      <form class="inline-form" id="form-expense">
+        <input type="text" id="expense-desc" placeholder="What was it for? (e.g. Groceries)" required>
+        <input type="number" id="expense-amount" placeholder="Amount" min="0.01" step="0.01" required>
+        <select id="expense-payer" required></select>
+        <input type="date" id="expense-date" required>
+        <button type="submit" class="btn btn-primary">Add expense</button>
+      </form>
+      <div class="split-row">
+        <span class="split-label">Split with:</span>
+        <div id="expense-split-checkboxes" class="checkbox-row"></div>
+      </div>
+
+      <div class="dash-columns" style="margin-top: 1.5rem;">
+        <div class="panel">
+          <h2>Balances</h2>
+          <ul class="list" id="expense-balances"></ul>
+          <h3 class="sub-heading">Suggested settlements</h3>
+          <ul class="list" id="expense-settlements"></ul>
+        </div>
+        <div class="panel panel-wide">
+          <h2>Expense history</h2>
+          <ul class="list" id="expenses-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SHOPPING ================= -->
+    <section class="view" id="view-shopping" hidden>
+      <form class="inline-form" id="form-shopping">
+        <input type="text" id="shopping-item" placeholder="Item (e.g. Milk)" required>
+        <input type="number" id="shopping-qty" placeholder="Qty" min="1" value="1" style="max-width:90px;">
+        <button type="submit" class="btn btn-primary">Add item</button>
+      </form>
+
+      <div class="dash-columns">
+        <div class="panel">
+          <h2>To buy</h2>
+          <ul class="list" id="shopping-open"></ul>
+        </div>
+        <div class="panel">
+          <h2>In the cart ✓</h2>
+          <ul class="list" id="shopping-done"></ul>
+          <button class="btn btn-ghost" id="btn-clear-checked">Clear checked items</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANNOUNCEMENTS ================= -->
+    <section class="view" id="view-announcements" hidden>
+      <form class="inline-form" id="form-announcement">
+        <select id="announcement-author" required></select>
+        <input type="text" id="announcement-text" placeholder="Share something with the household..." required>
+        <label class="pin-toggle"><input type="checkbox" id="announcement-pin"> Pin</label>
+        <button type="submit" class="btn btn-primary">Post</button>
+      </form>
+      <div class="card-grid" id="announcements-list"></div>
+    </section>
+
+    <!-- ================= MEMBERS ================= -->
+    <section class="view" id="view-members" hidden>
+      <form class="inline-form" id="form-member">
+        <input type="text" id="member-name" placeholder="Housemate name" required>
+        <input type="color" id="member-color" value="#6a5cff">
+        <button type="submit" class="btn btn-primary">Add housemate</button>
+      </form>
+      <div class="card-grid" id="members-list"></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
